@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, useRef } from 'react'
 
 const DEMO_SIGNALS = [
   { id: '1', type: 'whale', chain: 'ethereum', symbol: 'ETH', side: 'buy', entry_price: 3450.50, target_price: 3520.00, stop_loss: 3410.00, confidence: 82, reason: 'Whale transfer 15,234 ETH ($52.6M) to Binance', value_usd: 52600000, created_at: new Date().toISOString() },
@@ -69,36 +69,44 @@ export default function Dashboard() {
   const [engineStatus, setEngineStatus] = useState('active')
   const [activeTab, setActiveTab] = useState('signals')
   const [search, setSearch] = useState('')
+  const [isLive, setIsLive] = useState(false)
   const [mounted, setMounted] = useState(false)
 
   useEffect(() => { setMounted(true) }, [])
 
   const fetchData = useCallback(async () => {
     try {
-      const apiUrl = process.env.NEXT_PUBLIC_ENGINE_API_URL || ''
-      if (!apiUrl) return
-
       const [signalsRes, pricesRes] = await Promise.allSettled([
-        fetch(`${apiUrl}/api/signals`).then(r => r.json()),
-        fetch(`${apiUrl}/api/prices`).then(r => r.json()),
+        fetch(`/api/signals`).then(r => r.json()),
+        fetch(`/api/prices`).then(r => r.json()),
       ])
 
-      if (signalsRes.status === 'fulfilled' && signalsRes.value.length) {
-        setSignals(signalsRes.value)
+      if (signalsRes.status === 'fulfilled' && signalsRes.value?.signals?.length) {
+        setSignals(signalsRes.value.signals)
+        setIsLive(true)
       }
-      if (pricesRes.status === 'fulfilled' && Object.keys(pricesRes.value).length) {
-        setPrices(pricesRes.value)
+      if (pricesRes.status === 'fulfilled') {
+        const pd = pricesRes.value
+        if (pd && !pd.error && Object.keys(pd).length) {
+          const hasDetails = Object.values(pd).some(v => v && typeof v === 'object' && 'price' in v)
+          if (!hasDetails) {
+            const formatted = {}
+            for (const [sym, val] of Object.entries(pd)) {
+              formatted[sym] = { price: val, change: 0, high24: val, low24: val }
+            }
+            setPrices(formatted)
+          } else {
+            setPrices(pd)
+          }
+        }
       }
     } catch {}
   }, [])
 
   useEffect(() => {
-    const apiUrl = process.env.NEXT_PUBLIC_ENGINE_API_URL || ''
-    if (apiUrl) {
-      fetchData()
-      const interval = setInterval(fetchData, 5000)
-      return () => clearInterval(interval)
-    }
+    fetchData()
+    const interval = setInterval(fetchData, 2000)
+    return () => clearInterval(interval)
   }, [fetchData])
 
   const filteredSignals = signals.filter(s =>
@@ -386,7 +394,7 @@ export default function Dashboard() {
         <div className="text-center text-[10px] text-text-secondary py-6 border-t border-white/5">
           Mempool Trader v1 &middot; Multi-Chain Whale Monitoring System &middot;
           <span className="ml-1">
-            {engineStatus === 'active' ? 'Connected to engine' : 'Demo data'}
+            {isLive ? 'Live — connected to engine' : 'Demo data'}
           </span>
         </div>
       </main>

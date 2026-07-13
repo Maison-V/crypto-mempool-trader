@@ -19,6 +19,7 @@ from feeds.binance_feed import BinanceFeed
 from signals.engine import SignalEngine
 from storage.db import Storage
 from storage.live_bridge import write_signals, write_prices
+from engine_api.server import start_api, file_watcher
 from alerts.notifier import AlertNotifier
 from watchers.factory import create_watchers
 
@@ -98,6 +99,12 @@ class MempoolTrader:
         self._save_status()
 
         tasks.append(asyncio.create_task(self._bridge_loop(), name="bridge"))
+
+        api_port = config.get("api", {}).get("port", 8765)
+        api_server = start_api(port=api_port)
+        tasks.append(asyncio.create_task(api_server.serve(), name="api"))
+        tasks.append(asyncio.create_task(file_watcher(), name="ws_broadcaster"))
+        logger.info(f"API server started on port {api_port}")
 
         try:
             await asyncio.gather(*tasks)
