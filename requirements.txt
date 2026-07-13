@@ -1,0 +1,31 @@
+# Core
+asyncio>=3.4.3
+aiohttp>=3.9.0
+websockets>=12.0
+
+# Ethereum (ETH, BSC, ARB, BASE)
+web3>=6.15.0
+
+# Solana
+solders>=0.19.0
+aiolimiter>=1.1.0
+
+# CEX Feeds
+ccxt>=4.2.0
+
+# Storage
+sqlalchemy>=2.0.0
+aiosqlite>=0.19.0
+
+# Dashboard
+streamlit>=1.28.0
+plotly>=5.17.0
+pandas>=2.0.0
+
+# Config
+pyyaml>=6.0
+python-dotenv>=1.0.0
+
+# Utils
+rich>=13.7.0
+orjson>=3.9.0

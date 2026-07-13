@@ -1,0 +1,80 @@
+chains:
+  ethereum:
+    enabled: true
+    chain_id: 1
+    rpc_backoff: 5
+    confirmations: 12
+  solana:
+    enabled: true
+    chain_id: 101
+    rpc_backoff: 2
+    confirmations: 1
+  bsc:
+    enabled: true
+    chain_id: 56
+    rpc_backoff: 5
+    confirmations: 15
+  arbitrum:
+    enabled: true
+    chain_id: 42161
+    rpc_backoff: 5
+    confirmations: 20
+  base:
+    enabled: true
+    chain_id: 8453
+    rpc_backoff: 5
+    confirmations: 15
+
+cex_feeds:
+  binance:
+    enabled: true
+    ws_url: wss://stream.binance.com:9443/ws
+    streams:
+      - btcusdt@trade
+      - ethusdt@trade
+      - solusdt@trade
+      - bnbusdt@trade
+      - arbusc@trade
+
+signals:
+  whale_transfer:
+    min_value_usd: 100000
+    tracked_tokens:
+      - USDT
+      - USDC
+      - BTC
+      - ETH
+      - SOL
+    exchange_addresses:
+      binance_hot:
+        - 0x28C6c06298d514Db089934071355E5743bf21d60
+      coinbase_hot:
+        - 0x71660c4005BA85c37ccec55d0C4493E66Fe775d3
+
+  dex_swap:
+    min_value_usd: 50000
+    tracked_dexes:
+      - uniswap_v3
+      - pancakeswap_v3
+      - jupiter
+
+  arbitrage:
+    min_profit_usd: 1000
+    min_profit_pct: 0.5
+    tracked_pairs:
+      - BTC/USDT
+      - ETH/USDT
+      - SOL/USDT
+
+execution:
+  mode: manual  # manual | auto
+  max_position_usd: 10000
+  max_daily_trades: 50
+  stop_loss_pct: 2.0
+  take_profit_pct: 1.5
+
+logging:
+  level: INFO
+  file: logs/mempool_trader.log
+  max_size_mb: 100
+  backup_count: 5
