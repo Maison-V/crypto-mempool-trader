@@ -3,6 +3,12 @@
 Multi-chain mempool watcher + CEX price feeds + real-time signal engine.
 Monitors Ethereum, Solana, BSC, Arbitrum, and Base for whale movements, large swaps, and price spikes.
 
+## Dashboard
+
+**Live at:** [crypto-mempool-trader.vercel.app](https://crypto-mempool-trader.vercel.app)
+
+Vercel-deployed Next.js dashboard with real-time signal table, price feeds, chain distribution, and live/demo mode. Auto-deploys from GitHub `main` branch.
+
 ## Quick Start
 
 ```bash
@@ -36,9 +42,10 @@ main.py                      # Entry point - orchestrates all components
 ├── alerts/
 │   └── notifier.py         # Telegram + webhook alerts
 ├── storage/
-│   └── db.py               # SQLite persistence
-└── dashboard/
-    └── app.py              # Streamlit real-time UI
+│   ├── db.py               # SQLite persistence
+│   └── live_bridge.py      # JSON bridge for dashboard
+└── web/                    # Next.js dashboard (Vercel-deployed)
+    └── app/page.js         # React UI with signals, prices, chain stats
 ```
 
 ## Signal Types
