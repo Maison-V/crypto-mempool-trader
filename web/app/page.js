@@ -81,13 +81,16 @@ export default function Dashboard() {
         fetch(`/api/prices`).then(r => r.json()),
       ])
 
-      if (signalsRes.status === 'fulfilled' && signalsRes.value?.signals?.length) {
-        setSignals(signalsRes.value.signals)
+      if (signalsRes.status === 'fulfilled' && signalsRes.value && 'signals' in signalsRes.value) {
         setIsLive(true)
+        if (signalsRes.value.signals?.length) {
+          setSignals(signalsRes.value.signals)
+        }
       }
       if (pricesRes.status === 'fulfilled') {
         const pd = pricesRes.value
-        if (pd && !pd.error && Object.keys(pd).length) {
+        if (pd && !pd.error && typeof pd === 'object' && Object.keys(pd).length) {
+          setIsLive(true)
           const hasDetails = Object.values(pd).some(v => v && typeof v === 'object' && 'price' in v)
           if (!hasDetails) {
             const formatted = {}
